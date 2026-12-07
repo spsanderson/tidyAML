@@ -31,14 +31,16 @@ select_ranking_coreset(
 }
 \details{
 The function first fits the requested regression model configurations on the
-complete training data. It then samples candidate subsets without replacement,
-refits the same configurations on each subset, and scores the Spearman
-correlation between the full-data and subset RMSE rankings. Each ranking uses
-only predictions and observed outcomes from that fit's testing split. The
-candidate with the highest finite correlation is returned. Model configurations
-and split controls are passed to \code{fast_regression()}, so callers can choose
-the parsnip functions, engines, split type, and split arguments for both anchor
-and candidate fits. Supplying \.seed makes the search reproducible without
+complete training data. It then samples candidate subsets without replacement
+and preserves their original row order, so order-sensitive splits such as
+\code{"initial_time_split"} respect the input order. It refits the same
+configurations on each subset and scores the Spearman correlation between the
+full-data and subset RMSE rankings. Each ranking uses only predictions and
+observed outcomes from that fit's testing split. The candidate with the highest
+finite correlation is returned. Model configurations and split controls are
+passed to \code{fast_regression()}, so callers can choose the parsnip functions,
+engines, split type, and split arguments for both anchor and candidate fits.
+Supplying \.seed makes the search reproducible without
 changing the caller's random-number state. At least two usable model
 configurations are required for a ranking, and candidates without a finite
 correlation are retained in the diagnostics but cannot be selected.

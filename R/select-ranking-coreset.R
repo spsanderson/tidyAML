@@ -6,12 +6,14 @@
 #'   ranking of anchor model configurations.
 #' @details The function first fits the requested regression model
 #'   configurations on the complete training data. It then samples candidate
-#'   subsets without replacement, refits the same configurations on each
-#'   subset, and scores the Spearman correlation between the full-data and
-#'   subset RMSE rankings. Each ranking uses only predictions and observed
-#'   outcomes from that fit's testing split. The candidate with the highest
-#'   finite correlation is returned. Model configurations and split controls
-#'   are passed to [fast_regression()], so callers can choose the parsnip
+#'   subsets without replacement and preserves their original row order, so
+#'   order-sensitive splits such as `"initial_time_split"` respect the input
+#'   order. It refits the same configurations on each subset and scores the
+#'   Spearman correlation between the full-data and subset RMSE rankings. Each
+#'   ranking uses only predictions and observed outcomes from that fit's
+#'   testing split. The candidate with the highest finite correlation is
+#'   returned. Model configurations and split controls are passed to
+#'   [fast_regression()], so callers can choose the parsnip
 #'   functions, engines, split type, and split arguments for both anchor and
 #'   candidate fits.
 #'   Supplying `.seed` makes the search reproducible without changing the
@@ -111,7 +113,7 @@ select_ranking_coreset <- function(.train_data, .rec_obj,
     }
 
     candidates <- purrr::map(seq_len(.n_candidates), function(candidate) {
-      indices <- sample.int(nrow(data), size = n_sub)
+      indices <- sort(sample.int(nrow(data), size = n_sub))
       sub_data <- data[indices, , drop = FALSE]
       sub_fit <- fast_regression(
         .data = sub_data,

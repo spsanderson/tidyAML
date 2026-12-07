@@ -94,7 +94,7 @@ test_that("RPC anchor scores and candidate correlation use rsample testing rows"
     dplyr::tibble(y = y, x1 = x1, x2 = x2)
   })
   rec <- recipes::recipe(y ~ ., data = data)
-  seed <- 99L
+  seed <- 13L
   fit <- function(rows) {
     fast_regression(rows, rec, c("linear_reg", "decision_tree"), c("lm", "rpart"),
       .split_args = list(prop = 0.65)
@@ -111,7 +111,8 @@ test_that("RPC anchor scores and candidate correlation use rsample testing rows"
   }
   expected <- withr::with_seed(seed, {
     anchor <- score(data)
-    candidate <- score(data[sample.int(nrow(data), 40L), ])
+    indices <- sort(sample.int(nrow(data), 40L))
+    candidate <- score(data[indices, ])
     list(anchor = anchor, rho = stats::cor(anchor, candidate, method = "spearman"))
   })
   result <- select_ranking_coreset(
@@ -123,6 +124,23 @@ test_that("RPC anchor scores and candidate correlation use rsample testing rows"
 
   expect_equal(result$full_scores$rmse_full, expected$anchor)
   expect_equal(result$candidate_scores$rho, expected$rho)
+})
+
+test_that("RPC preserves chronology when fitting and returning time split candidates", {
+  data <- dplyr::tibble(time = seq_len(120L), y = pmin(time, 78))
+  rec <- recipes::recipe(y ~ time, data = data)
+  result <- select_ranking_coreset(
+    data, rec,
+    .parsnip_fns = c("linear_reg", "decision_tree"),
+    .parsnip_eng = c("lm", "rpart"),
+    .split_type = "initial_time_split", .split_args = list(prop = 0.65),
+    .coreset_prop = 0.5, .n_candidates = 1L, .seed = 99L
+  )
+
+  expect_false(is.unsorted(result$indices, strictly = TRUE))
+  expect_identical(result$data, data[result$indices, ])
+  # Both chronological splits favor the tree; shuffling the candidate favors lm.
+  expect_equal(result$candidate_scores$rho, 1)
 })
 
 test_that("RPC validates controls before fitting models", {
