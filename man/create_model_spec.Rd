@@ -57,7 +57,8 @@ create_model_spec(
 \seealso{
 Other Model_Generator:
 \code{\link[=fast_classification]{fast_classification()}},
-\code{\link[=fast_regression]{fast_regression()}}
+\code{\link[=fast_regression]{fast_regression()}},
+\code{\link[=select_ranking_coreset]{select_ranking_coreset()}}
 }
 \author{
 Steven P. Sanderson II, MPH
