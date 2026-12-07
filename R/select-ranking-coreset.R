@@ -8,10 +8,12 @@
 #'   configurations on the complete training data. It then samples candidate
 #'   subsets without replacement, refits the same configurations on each
 #'   subset, and scores the Spearman correlation between the full-data and
-#'   subset RMSE rankings. The candidate with the highest finite correlation is
-#'   returned. Model configurations and split controls are passed directly to
-#'   [fast_regression()], so callers can choose the parsnip functions, engines,
-#'   split type, and split arguments used for both anchor and candidate fits.
+#'   subset RMSE rankings. Each ranking uses only predictions and observed
+#'   outcomes from that fit's testing split. The candidate with the highest
+#'   finite correlation is returned. Model configurations and split controls
+#'   are passed to [fast_regression()], so callers can choose the parsnip
+#'   functions, engines, split type, and split arguments for both anchor and
+#'   candidate fits.
 #'   Supplying `.seed` makes the search reproducible without changing the
 #'   caller's random-number state. At least two usable model configurations are
 #'   required for a ranking, and candidates without a finite correlation are
@@ -180,14 +182,22 @@ rpc_regression_scores <- function(model_tbl, score_name) {
 
 rpc_prediction_rmse <- function(predictions) {
   if (!is.data.frame(predictions) ||
-    !all(c(".data_category", ".value") %in% names(predictions))) {
+    !all(c(".data_type", ".value") %in% names(predictions)) ||
+    anyNA(predictions$.data_type) || !is_numeric_audit_column(predictions$.value)) {
     return(NA_real_)
   }
-  actual <- predictions$.value[predictions$.data_category == "actual"]
-  predicted <- predictions$.value[predictions$.data_category == "predicted"]
-  if (length(actual) == 0L || length(actual) != length(predicted) ||
-    !is.numeric(actual) || !is.numeric(predicted) ||
-    any(!is.finite(actual)) || any(!is.finite(predicted))) {
+  type <- predictions$.data_type
+  actual_rows <- which(type == "actual")
+  n_train <- sum(type == "training")
+  predicted <- predictions$.value[type == "testing"]
+  n_test <- length(predicted)
+  if (n_test == 0L || length(actual_rows) != n_train + n_test) {
+    return(NA_real_)
+  }
+
+  # The prediction table stores training actuals before testing actuals.
+  actual <- predictions$.value[actual_rows[n_train + seq_len(n_test)]]
+  if (any(!is.finite(actual)) || any(!is.finite(predicted))) {
     return(NA_real_)
   }
   score <- yardstick::rmse_vec(actual, predicted, na_rm = FALSE)
