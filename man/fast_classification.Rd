@@ -70,7 +70,8 @@ fct_tbl
 \seealso{
 Other Model_Generator:
 \code{\link[=create_model_spec]{create_model_spec()}},
-\code{\link[=fast_regression]{fast_regression()}}
+\code{\link[=fast_regression]{fast_regression()}},
+\code{\link[=select_ranking_coreset]{select_ranking_coreset()}}
 }
 \author{
 Steven P. Sanderson II, MPH
