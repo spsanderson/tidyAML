@@ -28,6 +28,7 @@ reference:
      -  make_lighttar_recipe
      -  gated_fast_regression
      -  lodo_engine_audit
+     -  select_complementary_blend
   -  title: Extractors
      desc: Functions that extract parts of a model spec tibble
      contents:

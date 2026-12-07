@@ -11,6 +11,9 @@ decisions.
 embedding preprocessing with nested validation.
 * Add `lodo_engine_audit()` to measure how regression or classification model 
 choices generalize to held-out datasets (#280).
+* Add `select_complementary_blend()` to rank 50/50 ensemble partners by
+  testing-set MSE gain over the best standalone regression model (#287).
+* Add `select_ranking_coreset()` to select a ranking-preserving regression coreset by comparing testing-set RMSE rankings across candidate subsets.
 
 ## Minor Fixes and Improvements
 None
