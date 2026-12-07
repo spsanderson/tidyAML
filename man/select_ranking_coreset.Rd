@@ -19,7 +19,7 @@ select_ranking_coreset(
 )
 }
 \arguments{
-\item{.train_data}{A data frame containing the regression outcome and predictors used by \.rec_obj.}
+\item{.train_data}{A data frame containing the regression outcome and predictors used by \code{.rec_obj}.}
 \item{.rec_obj}{A \code{recipes::recipe()} describing the regression problem.}
 \item{.parsnip_fns}{Character vector of parsnip model functions passed to \code{fast_regression()}. The default, \code{"all"}, requests all supported regression functions.}
 \item{.parsnip_eng}{Character vector of parsnip engines passed to \code{fast_regression()}. The default uses \code{"lm"}, \code{"glmnet"}, and \code{"rpart"}.}
