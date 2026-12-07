@@ -65,8 +65,8 @@ test_that("RPC rankings use testing RMSE rather than pooled RMSE", {
   better_holdout$.value[6:10] <- c(28, 31, 34, 49, 57)
 
   # The first model fits the training data perfectly but is worse on testing rows.
-  expect_equal(rpc_prediction_rmse(predictions), 5)
-  expect_equal(rpc_prediction_rmse(better_holdout), sqrt(5))
+  expect_equal(tidyAML:::rpc_prediction_rmse(predictions), 5)
+  expect_equal(tidyAML:::rpc_prediction_rmse(better_holdout), sqrt(5))
 
   better_holdout$.data_category[6:10] <- "predictions"
   better_holdout$.value[1:3] <- NA_real_
