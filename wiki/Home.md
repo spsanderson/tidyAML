@@ -2,6 +2,10 @@
 
 Welcome to the **tidyAML** wiki! This comprehensive guide will help you master Automated Machine Learning with the tidymodels ecosystem.
 
+## 🧠 Curated Knowledge Base
+
+The wiki now includes an interlinked llm-wiki layer for compact, cross-referenced knowledge pages. Start with the [Wiki Index](index.md), review the [schema](SCHEMA.md), or browse the [file migration log](log.md). The existing pages below remain available as detailed compatibility documentation.
+
 ## 📚 Quick Navigation
 
 ### Getting Started

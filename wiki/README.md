@@ -6,6 +6,10 @@ Welcome to the comprehensive tidyAML wiki documentation! This wiki provides deta
 
 This wiki contains extensive documentation for the tidyAML R package, covering everything from installation to advanced techniques. All content is searchable and cross-referenced for easy navigation.
 
+## 🧠 Curated Knowledge Base
+
+The [Wiki Index](index.md) now catalogs an interlinked llm-wiki layer with concise entity, concept, comparison, and query pages. Read [SCHEMA.md](SCHEMA.md) for conventions and [log.md](log.md) for migration history. The original root-level pages remain the detailed compatibility documentation.
+
 ## 🗂️ Wiki Structure
 
 ### Getting Started

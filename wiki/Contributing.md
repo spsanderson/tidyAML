@@ -284,7 +284,7 @@ library(tidyAML)
 
 ## See Also
 
-- [Related Page](Related-Page.md)
+- [Curated Knowledge Base](index.md)
 
 ---
 
