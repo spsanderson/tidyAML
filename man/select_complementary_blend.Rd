@@ -45,6 +45,10 @@ reg_tbl <- withr::with_seed(287, fast_regression(
 ))
 select_complementary_blend(reg_tbl)$partner_ranking
 }
+\seealso{
+Other Validation:
+\code{\link[=probe_harmful_shift]{probe_harmful_shift()}}
+}
 \author{
 Steven P. Sanderson II, MPH
 }

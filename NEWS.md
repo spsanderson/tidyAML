@@ -4,6 +4,8 @@
 None
 
 ## New Features
+* Add `decompose_uncertainty()` to summarize workflow disagreement and residual
+  error on held-out regression rows (#291).
 1. Fixes #280, #281, and #282
 * Add `check_validation_stability()` and `vgc_gate()` for validation-based model 
 decisions.
@@ -15,6 +17,8 @@ choices generalize to held-out datasets (#280).
   testing-set MSE gain over the best standalone regression model (#287).
 * Add `select_ranking_coreset()` to select a ranking-preserving regression 
 coreset by comparing testing-set RMSE rankings across candidate subsets.
+* Add `probe_harmful_shift()` to compare labeled anchor log losses before and
+after fitting a probe with flipped predictions from an unlabeled batch (#292).
 
 ## Minor Fixes and Improvements
 None
