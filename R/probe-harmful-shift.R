@@ -13,6 +13,8 @@
 #'   trains on. Supply complete, finite predictors suitable for logistic
 #'   regression. Categorical predictors with only one observed value across
 #'   the anchor and batch are omitted from the probe.
+#'   The combined anchor labels and flipped batch labels must contain at least
+#'   two observations per fitted class.
 #'   The loss difference is descriptive: it is not a deployment accuracy
 #'   estimate, a p-value, or the calibrated CALD test for PFNs.
 #' @param .fitted_wflw A fitted binary classification workflow, such as one
@@ -54,8 +56,9 @@ probe_harmful_shift <- function(.fitted_wflw, .anchor_df, .new_batch_df, .outcom
   blueprint <- workflows::extract_mold(.fitted_wflw)$blueprint
   ptypes <- blueprint$ptypes
   outcome <- names(ptypes$outcomes)
-  if (length(outcome) != 1L || length(levels(ptypes$outcomes[[1L]])) != 2L ||
-    workflows::extract_spec_parsnip(.fitted_wflw)$mode != "classification") {
+  model <- workflows::extract_fit_parsnip(.fitted_wflw)
+  classes <- model$lvl
+  if (length(outcome) != 1L || length(classes) != 2L || model$spec$mode != "classification") {
     rlang::abort(workflow_error)
   }
   if (!rlang::is_string(.outcome_var) || .outcome_var != outcome) {
@@ -71,7 +74,6 @@ probe_harmful_shift <- function(.fitted_wflw, .anchor_df, .new_batch_df, .outcom
   anchor <- shift_select_columns(.anchor_df, c(workflow_columns, outcome), ".anchor_df")
   batch <- shift_select_columns(.new_batch_df, workflow_columns, ".new_batch_df")
   truth <- anchor[[outcome]]
-  classes <- levels(ptypes$outcomes[[outcome]])
   if (!is.factor(truth) || anyNA(truth) || !setequal(unique(as.character(truth)), classes)) {
     rlang::abort("`.anchor_df` must have a complete factor outcome with both fitted classes.")
   }
@@ -90,6 +92,9 @@ probe_harmful_shift <- function(.fitted_wflw, .anchor_df, .new_batch_df, .outcom
   anchor <- anchor[probe_columns]
   batch[[outcome]] <- factor(classes[3L - class_id], levels = classes)
   probe_data <- dplyr::bind_rows(anchor, batch[probe_columns])
+  if (any(table(probe_data[[outcome]]) < 2L)) {
+    rlang::abort("The anchor and flipped batch labels must contain at least two observations per fitted class.")
+  }
   invalid <- vapply(probe_data[predictors], function(x) {
     anyNA(x) || (is.numeric(x) && any(!is.finite(x)))
   }, logical(1))

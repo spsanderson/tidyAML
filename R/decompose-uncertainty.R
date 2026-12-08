@@ -59,21 +59,42 @@ decompose_uncertainty <- function(.model_tbl) {
   estimates <- do.call(cbind, purrr::map(assessment, "estimate"))
   pred_mean <- rowMeans(estimates)
   sigma_epistemic <- if (ncol(estimates) > 1L) {
-    sqrt(rowSums((estimates - pred_mean)^2) / (ncol(estimates) - 1L))
+    row_scale <- apply(abs(estimates), 1L, max)
+    row_scale[row_scale == 0] <- 1
+    # Powers of two preserve differences between nearby predictions when scaling.
+    row_scale <- 2^pmin(floor(log2(row_scale)), .Machine$double.max.exp - 1L)
+    scaled <- estimates / row_scale
+    centered <- scaled - scaled[, 1L]
+    row_scale * sqrt(rowSums((centered - rowMeans(centered))^2) / (ncol(estimates) - 1L))
   } else {
     rep(NA_real_, length(truth))
   }
-  mse <- purrr::map_dbl(assessment, function(x) blend_mean_square(x$estimate - truth))
-  if (any(!is.finite(mse))) {
-    rlang::abort("Testing residual mean squared errors must be finite.")
+
+  # Each model has the same testing rows, so pooling residuals weights models equally.
+  residuals <- estimates - truth
+  residual_scale <- max(abs(residuals))
+  if (is.infinite(residual_scale)) {
+    residual_scale <- .Machine$double.xmax
+    scaled_residuals <- estimates / residual_scale - truth / residual_scale
+  } else {
+    if (residual_scale == 0) {
+      residual_scale <- 1
+    }
+    scaled_residuals <- residuals / residual_scale
   }
-  sigma_aleatoric <- sqrt(mean(mse))
+  sigma_aleatoric <- residual_scale * sqrt(mean(scaled_residuals^2))
+
+  sigma_total <- pmax(sigma_epistemic, sigma_aleatoric)
+  finite_nonzero <- is.finite(sigma_total) & sigma_total > 0
+  total_scale <- sigma_total[finite_nonzero]
+  relative_smaller <- pmin(sigma_epistemic[finite_nonzero], sigma_aleatoric) / total_scale
+  sigma_total[finite_nonzero] <- total_scale * sqrt(1 + relative_smaller^2)
 
   dplyr::tibble(
     .row_id = seq_along(truth),
     pred_mean = pred_mean,
     sigma_epistemic = sigma_epistemic,
     sigma_aleatoric = sigma_aleatoric,
-    sigma_total = sqrt(sigma_epistemic^2 + sigma_aleatoric^2)
+    sigma_total = sigma_total
   )
 }

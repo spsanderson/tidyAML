@@ -37,6 +37,35 @@ test_that("a single usable workflow only estimates residual uncertainty", {
   expect_identical(result$sigma_total, rep(NA_real_, 2))
 })
 
+test_that("the uncertainty proxies remain accurate across outcome scales", {
+  for (magnitude in c(1e-200, 1e154, 1e200)) {
+    models <- uncertainty_fixture(rep(-magnitude, 2), rep(magnitude, 2))
+    for (i in seq_along(models$pred_wflw)) {
+      models$pred_wflw[[i]]$.value[2:3] <- 0
+    }
+    result <- decompose_uncertainty(models)
+
+    expect_equal(result$sigma_epistemic / magnitude, rep(sqrt(2), 2))
+    expect_equal(result$sigma_aleatoric / magnitude, c(1, 1))
+    expect_equal(result$sigma_total / magnitude, rep(sqrt(3), 2))
+  }
+})
+
+test_that("nearby large predictions retain their disagreement", {
+  magnitude <- 1e16
+  models <- uncertainty_fixture(rep(magnitude, 2), rep(magnitude + 2, 2))
+
+  expect_equal(decompose_uncertainty(models)$sigma_epistemic, rep(sqrt(2), 2))
+})
+
+test_that("residuals are scaled before subtracting when the difference overflows", {
+  magnitude <- 1e308
+  models <- uncertainty_fixture(c(-magnitude, 0))
+  models$pred_wflw[[1L]]$.value[2:3] <- c(magnitude, 0)
+
+  expect_equal(decompose_uncertainty(models)$sigma_aleatoric / magnitude, rep(sqrt(2), 2))
+})
+
 test_that("uncertainty requires usable predictions for the same testing outcomes", {
   expect_error(decompose_uncertainty(data.frame()), "fast_regression")
   expect_error(decompose_uncertainty(uncertainty_fixture(NULL)), "No usable")

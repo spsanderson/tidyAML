@@ -10,6 +10,7 @@ shift_fixture <- function(formula = outcome ~ x + z) {
     workflows::add_model(parsnip::logistic_reg())
   list(
     fit = parsnip::fit(workflow, data = data[1:60, ]),
+    train = data[1:60, ],
     anchor = data[61:90, ],
     batch = data[91:120, c("x", "z")]
   )
@@ -61,6 +62,37 @@ test_that("anchor factor level order does not change the shift losses", {
   reversed <- dplyr::mutate(fixture$anchor, outcome = forcats::fct_rev(outcome))
 
   expect_equal(score(reversed), score(fixture$anchor))
+})
+
+test_that("the probe uses the class levels created by the outcome recipe", {
+  skip_if_not_installed("glmnet")
+  fixture <- shift_fixture()
+  train <- dplyr::mutate(fixture$train, outcome = as.character(outcome))
+  rec <- recipes::recipe(outcome ~ x + z, data = train) |>
+    recipes::step_mutate(outcome = factor(outcome), role = "outcome", skip = TRUE)
+  fit <- workflows::workflow() |>
+    workflows::add_recipe(rec) |>
+    workflows::add_model(parsnip::logistic_reg()) |>
+    parsnip::fit(data = train)
+
+  expect_equal(
+    probe_harmful_shift(fit, fixture$anchor, fixture$batch, "outcome"),
+    probe_harmful_shift(fixture$fit, fixture$anchor, fixture$batch, "outcome")
+  )
+})
+
+test_that("the combined probe data must contain at least two rows per class", {
+  skip_if_not_installed("glmnet")
+  fixture <- shift_fixture()
+  classes <- fixture$anchor$outcome
+  anchor <- fixture$anchor[c(which(classes == "no"), which(classes == "yes")[1L]), ]
+  predicted <- stats::predict(fixture$fit, fixture$batch, type = "class")$.pred_class
+  batch <- fixture$batch[predicted == "yes", ]
+
+  expect_error(
+    probe_harmful_shift(fixture$fit, anchor, batch, "outcome"),
+    "at least two observations per fitted class"
+  )
 })
 
 test_that("the probe supports a workflow with a single numeric predictor", {

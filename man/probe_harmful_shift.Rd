@@ -38,6 +38,8 @@ workflow's preprocessing, and is scored on the same anchor rows it
 trains on. Supply complete, finite predictors suitable for logistic
 regression. Categorical predictors with only one observed value across
 the anchor and batch are omitted from the probe.
+The combined anchor labels and flipped batch labels must contain at least
+two observations per fitted class.
 The loss difference is descriptive: it is not a deployment accuracy
 estimate, a p-value, or the calibrated CALD test for PFNs.
 }
