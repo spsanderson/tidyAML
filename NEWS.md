@@ -19,6 +19,8 @@ choices generalize to held-out datasets (#280).
 coreset by comparing testing-set RMSE rankings across candidate subsets.
 * Add `probe_harmful_shift()` to compare labeled anchor log losses before and
 after fitting a probe with flipped predictions from an unlabeled batch (#292).
+* Add `subsample_power_quota()` for power-weighted, class-balanced subsampling
+  with capped per-class quotas (#290).
 
 ## Minor Fixes and Improvements
 None
