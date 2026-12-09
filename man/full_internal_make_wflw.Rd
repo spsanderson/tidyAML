@@ -55,7 +55,8 @@ Other Utility:
 \code{\link[=install_deps]{install_deps()}},
 \code{\link[=load_deps]{load_deps()}},
 \code{\link[=match_args]{match_args()}},
-\code{\link[=quantile_normalize]{quantile_normalize()}}
+\code{\link[=quantile_normalize]{quantile_normalize()}},
+\code{\link[=subsample_power_quota]{subsample_power_quota()}}
 }
 \author{
 Steven P. Sanderson II, MPH

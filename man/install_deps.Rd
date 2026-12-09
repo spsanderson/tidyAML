@@ -32,7 +32,8 @@ Other Utility:
 \code{\link[=full_internal_make_wflw]{full_internal_make_wflw()}},
 \code{\link[=load_deps]{load_deps()}},
 \code{\link[=match_args]{match_args()}},
-\code{\link[=quantile_normalize]{quantile_normalize()}}
+\code{\link[=quantile_normalize]{quantile_normalize()}},
+\code{\link[=subsample_power_quota]{subsample_power_quota()}}
 }
 \author{
 Steven P. Sanderson II, MPH
