@@ -21,6 +21,8 @@ coreset by comparing testing-set RMSE rankings across candidate subsets.
 after fitting a probe with flipped predictions from an unlabeled batch (#292).
 * Add `subsample_power_quota()` for power-weighted, class-balanced subsampling
   with capped per-class quotas (#290).
+* Add `probe_recipe_integrity()` to preflight recipes for determinism, row-order
+  invariance, target leakage, and explicit row-index dependence (#286).
 
 ## Minor Fixes and Improvements
 None
