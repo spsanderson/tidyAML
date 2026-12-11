@@ -32,14 +32,16 @@ perturbed outcomes or an explicit row-index column.
 \details{
 The recipe is prepped and baked twice on the same data to check
 determinism. It is then baked on the same rows in an arbitrary sampled
-permutation and restored to the original order before comparison. Up to 64
-non-missing outcome values are perturbed and the recipe is re-prepped to
-detect own-target leakage.
+permutation and restored to the original order before comparison.
+Original outcome names are captured before prep so later recipe steps cannot
+hide target-derived features. Up to 64 non-missing values for each outcome
+are perturbed with non-uniform offsets and the recipe is re-prepped to detect
+own-target leakage.
 When \code{.index_var} is supplied, that numeric column is shifted by 10,000 and
-the baked features are compared again. The comparison does not assign row
-names, so it is safe for tibbles and avoids the deprecated tibble row-name
-assignment warning. The caller's random-number state is preserved while
-recipes are prepped or baked.
+the baked features are compared across all rows. The comparison does not
+assign row names, so it is safe for tibbles and avoids the deprecated tibble
+row-name assignment warning. The caller's random-number state is preserved
+while recipes are prepped or baked.
 }
 \examples{
 rec_obj <- recipes::recipe(mpg ~ ., data = mtcars) |>

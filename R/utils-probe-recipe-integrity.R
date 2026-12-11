@@ -7,14 +7,16 @@
 #'   perturbed outcomes or an explicit row-index column.
 #' @details The recipe is prepped and baked twice on the same data to check
 #'   determinism. It is then baked on the same rows in an arbitrary sampled
-#'   permutation and restored to the original order before comparison. Up to 64
-#'   non-missing outcome values are perturbed and the recipe is re-prepped to
-#'   detect own-target leakage.
+#'   permutation and restored to the original order before comparison.
+#'   Original outcome names are captured before prep so later recipe steps cannot
+#'   hide target-derived features. Up to 64 non-missing values for each outcome
+#'   are perturbed with non-uniform offsets and the recipe is re-prepped to detect
+#'   own-target leakage.
 #'   When `.index_var` is supplied, that numeric column is shifted by 10,000 and
-#'   the baked features are compared again. The comparison does not assign row
-#'   names, so it is safe for tibbles and avoids the deprecated tibble row-name
-#'   assignment warning. The caller's random-number state is preserved while
-#'   recipes are prepped or baked.
+#'   the baked features are compared across all rows. The comparison does not
+#'   assign row names, so it is safe for tibbles and avoids the deprecated tibble
+#'   row-name assignment warning. The caller's random-number state is preserved
+#'   while recipes are prepped or baked.
 #' @param .data A non-empty data frame used to prep and bake the recipe.
 #' @param .rec_obj An untrained `recipes::recipe()` object.
 #' @param .tol A non-negative numeric tolerance passed to [base::all.equal()]
@@ -55,6 +57,10 @@ probe_recipe_integrity <- function(.data, .rec_obj, .tol = 1e-8, .index_var = NU
     rlang::abort("`.tol` must be one finite, non-negative number.")
   }
 
+  outcome_vars <- .rec_obj$term_info$variable[
+    .rec_obj$term_info$role == "outcome"
+  ]
+
   data <- dplyr::as_tibble(.data)
   if (!is.null(.index_var) &&
       (!rlang::is_string(.index_var) || !.index_var %in% names(data))) {
@@ -84,14 +90,14 @@ probe_recipe_integrity <- function(.data, .rec_obj, .tol = 1e-8, .index_var = NU
       valid <- valid[is.finite(x[valid])]
     }
     if (length(valid) == 0L) {
-      return(list(values = x, changed = FALSE))
+      return(list(values = x, changed = FALSE, changed_rows = integer()))
     }
 
     values <- x
     if (is.factor(x)) {
       outcome_levels <- levels(x)
       if (length(outcome_levels) < 2L) {
-        return(list(values = x, changed = FALSE))
+        return(list(values = x, changed = FALSE, changed_rows = integer()))
       }
       level_id <- match(as.character(x[valid]), outcome_levels)
       level_id <- ifelse(level_id == length(outcome_levels), 1L, level_id + 1L)
@@ -103,14 +109,19 @@ probe_recipe_integrity <- function(.data, .rec_obj, .tol = 1e-8, .index_var = NU
     } else if (is.logical(x)) {
       values[valid] <- !x[valid]
     } else if (is.numeric(x) || inherits(x, c("Date", "POSIXt"))) {
-      values[valid] <- x[valid] + 1
+      values[valid] <- x[valid] + seq_along(valid)
     } else if (is.character(x)) {
       values[valid] <- paste0(x[valid], "__probe")
     } else {
-      return(list(values = x, changed = FALSE))
+      return(list(values = x, changed = FALSE, changed_rows = integer()))
     }
 
-    list(values = values, changed = !isTRUE(all.equal(x[valid], values[valid])))
+    changed <- !isTRUE(all.equal(x[valid], values[valid]))
+    list(
+      values = values,
+      changed = changed,
+      changed_rows = if (changed) valid else integer()
+    )
   }
 
   withr::with_preserve_seed({
@@ -135,37 +146,33 @@ probe_recipe_integrity <- function(.data, .rec_obj, .tol = 1e-8, .index_var = NU
   baked_unpermuted <- baked_permuted[order(permutation), , drop = FALSE]
   row_invariant <- same_baked_data(original$baked, baked_unpermuted)
 
-  outcome_vars <- original$trained$term_info$variable[
-    original$trained$term_info$role == "outcome"
-  ]
-  valid_target <- rep(TRUE, nrow(data))
-  for (outcome_var in intersect(outcome_vars, names(data))) {
-    values <- data[[outcome_var]]
-    valid <- !is.na(values)
-    if (is.numeric(values)) {
-      valid <- valid & is.finite(values)
-    }
-    valid_target <- valid_target & valid
-  }
-  valid_rows <- which(valid_target)
-  probe_rows <- valid_rows[seq_len(min(64L, length(valid_rows)))]
   target_data <- data
+  target_probe_rows <- integer()
   target_changed <- FALSE
   for (outcome_var in intersect(outcome_vars, names(target_data))) {
-    perturbed <- perturb_outcome(target_data[[outcome_var]], probe_rows)
+    values <- target_data[[outcome_var]]
+    valid_rows <- which(!is.na(values))
+    if (is.numeric(values)) {
+      valid_rows <- valid_rows[is.finite(values[valid_rows])]
+    }
+    probe_rows <- utils::head(valid_rows, 64L)
+    perturbed <- perturb_outcome(values, probe_rows)
     target_data[[outcome_var]] <- perturbed$values
-    target_changed <- target_changed || perturbed$changed
+    if (perturbed$changed) {
+      target_changed <- TRUE
+      target_probe_rows <- union(target_probe_rows, perturbed$changed_rows)
+    }
   }
-  if (!target_changed) {
+  if (!target_changed || length(target_probe_rows) == 0L) {
     target_invariant <- TRUE
   } else {
     target_probe <- prepare_and_bake(target_data, target_data)
     target_features <- dplyr::select(
-      original$baked[probe_rows, , drop = FALSE],
+      original$baked[target_probe_rows, , drop = FALSE],
       -dplyr::any_of(outcome_vars)
     )
     target_probe_features <- dplyr::select(
-      target_probe$baked[probe_rows, , drop = FALSE],
+      target_probe$baked[target_probe_rows, , drop = FALSE],
       -dplyr::any_of(outcome_vars)
     )
     target_invariant <- same_baked_data(target_features, target_probe_features)
@@ -177,8 +184,8 @@ probe_recipe_integrity <- function(.data, .rec_obj, .tol = 1e-8, .index_var = NU
     index_data[[.index_var]] <- index_data[[.index_var]] + 10000
     index_probe <- recipes::bake(original$trained, new_data = index_data)
     index_invariant <- same_baked_data(
-      original$baked[probe_rows, , drop = FALSE],
-      index_probe[probe_rows, , drop = FALSE]
+      original$baked,
+      index_probe
     )
   }
 
