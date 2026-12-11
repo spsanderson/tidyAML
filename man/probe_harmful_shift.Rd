@@ -63,6 +63,7 @@ Tabular Foundation Models, \url{https://arxiv.org/abs/2611.34767}.
 }
 \seealso{
 Other Validation:
+\code{\link[=probe_recipe_integrity]{probe_recipe_integrity()}},
 \code{\link[=select_complementary_blend]{select_complementary_blend()}}
 }
 \author{

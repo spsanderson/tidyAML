@@ -47,7 +47,8 @@ select_complementary_blend(reg_tbl)$partner_ranking
 }
 \seealso{
 Other Validation:
-\code{\link[=probe_harmful_shift]{probe_harmful_shift()}}
+\code{\link[=probe_harmful_shift]{probe_harmful_shift()}},
+\code{\link[=probe_recipe_integrity]{probe_recipe_integrity()}}
 }
 \author{
 Steven P. Sanderson II, MPH
