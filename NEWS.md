@@ -6,6 +6,9 @@ None
 ## New Features
 * Add `decompose_uncertainty()` to summarize workflow disagreement and residual
   error on held-out regression rows (#291).
+* Add `diagnose_selection_regime()` to compare training error with
+  generalization-gap variation and flag near-tied model selections; update
+  `extract_wflw_pred()` to support all and non-contiguous model IDs (#300).
 1. Fixes #280, #281, and #282
 * Add `check_validation_stability()` and `vgc_gate()` for validation-based model 
 decisions.
