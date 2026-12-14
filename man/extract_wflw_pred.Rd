@@ -7,22 +7,25 @@
 extract_wflw_pred(.data, .model_id = NULL)
 }
 \arguments{
-\item{.data}{The model table that must have the class \code{tidyaml_mod_spec_tbl}.}
+\item{.data}{The model table that must have class \code{fst_reg_tbl} or
+\code{tidyaml_mod_spec_tbl}.}
 
 \item{.model_id}{The model number that you want to select, Must be an integer
-or sequence of integers, ie. \code{1} or \code{c(1,3,5)} or \code{1:2}}
+or sequence of integers, ie. \code{1} or \code{c(1,3,5)} or \code{1:2}. When \code{NULL}, all
+models are selected.}
 }
 \value{
-A tibble with the chosen model workflow(s).
+A tibble with the chosen model workflow predictions and model identifiers.
 }
 \description{
 Extract a model workflow predictions from a tidyAML model tibble.
 }
 \details{
 This function allows you to get a model workflow predictions or more from
-a tibble with a class of "tidyaml_mod_spec_tbl". It allows you to select the
+a tibble with a class of \code{fst_reg_tbl} or \code{tidyaml_mod_spec_tbl}. It allows you to select the
 model by the \code{.model_id} column. You can call the model id's by an integer
-or a sequence of integers.
+or a sequence of integers. When \code{.model_id} is \code{NULL}, predictions for all
+models are returned.
 }
 \examples{
 library(recipes)
@@ -33,6 +36,7 @@ frt_tbl <- fast_regression(mtcars, rec_obj, .parsnip_eng = c("lm","glm"),
 
 extract_wflw_pred(frt_tbl, 1)
 extract_wflw_pred(frt_tbl, 1:2)
+extract_wflw_pred(frt_tbl)
 
 }
 \seealso{
