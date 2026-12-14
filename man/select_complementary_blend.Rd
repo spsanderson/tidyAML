@@ -47,6 +47,7 @@ select_complementary_blend(reg_tbl)$partner_ranking
 }
 \seealso{
 Other Validation:
+\code{\link[=diagnose_selection_regime]{diagnose_selection_regime()}},
 \code{\link[=probe_harmful_shift]{probe_harmful_shift()}},
 \code{\link[=probe_recipe_integrity]{probe_recipe_integrity()}}
 }

@@ -58,6 +58,7 @@ Engineering. arXiv:2611.22828. \url{https://arxiv.org/html/2611.22828v1}.
 \url{https://github.com/spsanderson/tidyAML/issues/286}
 
 Other Validation:
+\code{\link[=diagnose_selection_regime]{diagnose_selection_regime()}},
 \code{\link[=probe_harmful_shift]{probe_harmful_shift()}},
 \code{\link[=select_complementary_blend]{select_complementary_blend()}}
 }
