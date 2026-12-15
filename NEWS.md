@@ -9,6 +9,9 @@ None
 * Add `diagnose_selection_regime()` to compare training error with
   generalization-gap variation and flag near-tied model selections; update
   `extract_wflw_pred()` to support all and non-contiguous model IDs (#300).
+* Add `score_rsa_fidelity()` to compare representation sensitivity between
+  observed outcomes and model predictions while reporting testing RMSE for
+  model ranking (#301).
 1. Fixes #280, #281, and #282
 * Add `check_validation_stability()` and `vgc_gate()` for validation-based model 
 decisions.
