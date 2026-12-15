@@ -65,6 +65,7 @@ Tabular Foundation Models, \url{https://arxiv.org/abs/2611.34767}.
 Other Validation:
 \code{\link[=diagnose_selection_regime]{diagnose_selection_regime()}},
 \code{\link[=probe_recipe_integrity]{probe_recipe_integrity()}},
+\code{\link[=score_rsa_fidelity]{score_rsa_fidelity()}},
 \code{\link[=select_complementary_blend]{select_complementary_blend()}}
 }
 \author{

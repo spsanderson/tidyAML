@@ -55,6 +55,7 @@ arXiv:2612.00586. \url{https://arxiv.org/abs/2612.00586}.
 Other Validation:
 \code{\link[=probe_harmful_shift]{probe_harmful_shift()}},
 \code{\link[=probe_recipe_integrity]{probe_recipe_integrity()}},
+\code{\link[=score_rsa_fidelity]{score_rsa_fidelity()}},
 \code{\link[=select_complementary_blend]{select_complementary_blend()}}
 }
 \author{
