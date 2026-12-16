@@ -4,31 +4,32 @@
 None
 
 ## New Features
-* Add `decompose_uncertainty()` to summarize workflow disagreement and residual
-  error on held-out regression rows (#291).
-* Add `diagnose_selection_regime()` to compare training error with
-  generalization-gap variation and flag near-tied model selections; update
-  `extract_wflw_pred()` to support all and non-contiguous model IDs (#300).
-* Add `score_rsa_fidelity()` to compare representation sensitivity between
-  observed outcomes and model predictions while reporting testing RMSE for
-  model ranking (#301).
-1. Fixes #280, #281, and #282
-* Add `check_validation_stability()` and `vgc_gate()` for validation-based model 
-decisions.
-* Add `make_lighttar_recipe()` and `gated_fast_regression()` for target-aware 
-embedding preprocessing with nested validation.
-* Add `lodo_engine_audit()` to measure how regression or classification model 
-choices generalize to held-out datasets (#280).
-* Add `select_complementary_blend()` to rank 50/50 ensemble partners by
-  testing-set MSE gain over the best standalone regression model (#287).
-* Add `select_ranking_coreset()` to select a ranking-preserving regression
-coreset by comparing testing-set RMSE rankings across candidate subsets.
-* Add `probe_harmful_shift()` to compare labeled anchor log losses before and
-after fitting a probe with flipped predictions from an unlabeled batch (#292).
-* Add `subsample_power_quota()` for power-weighted, class-balanced subsampling
-  with capped per-class quotas (#290).
-* Add `probe_recipe_integrity()` to preflight recipes for determinism, row-order
-  invariance, target leakage, and explicit row-index dependence (#286).
+1. Add `make_hdlss_oblique_recipe()` for HDLSS oblique-feature preprocessing.
+2. Add `decompose_uncertainty()` to summarize workflow disagreement and residual
+   error on held-out regression rows (#291).
+3. Add `diagnose_selection_regime()` to compare training error with
+   generalization-gap variation and flag near-tied model selections; update
+   `extract_wflw_pred()` to support all and non-contiguous model IDs (#300).
+4. Add `score_rsa_fidelity()` to compare representation sensitivity between
+   observed outcomes and model predictions while reporting testing RMSE for
+   model ranking (#301).
+5. Fixes #280, #281, and #282.
+6. Add `check_validation_stability()` and `vgc_gate()` for validation-based model
+   decisions.
+7. Add `make_lighttar_recipe()` and `gated_fast_regression()` for target-aware
+   embedding preprocessing with nested validation.
+8. Add `lodo_engine_audit()` to measure how regression or classification model
+   choices generalize to held-out datasets (#280).
+9. Add `select_complementary_blend()` to rank 50/50 ensemble partners by
+   testing-set MSE gain over the best standalone regression model (#287).
+10. Add `select_ranking_coreset()` to select a ranking-preserving regression
+    coreset by comparing testing-set RMSE rankings across candidate subsets.
+11. Add `probe_harmful_shift()` to compare labeled anchor log losses before and
+    after fitting a probe with flipped predictions from an unlabeled batch (#292).
+12. Add `subsample_power_quota()` for power-weighted, class-balanced subsampling
+    with capped per-class quotas (#290).
+13. Add `probe_recipe_integrity()` to preflight recipes for determinism, row-order
+    invariance, target leakage, and explicit row-index dependence (#286).
 
 ## Minor Fixes and Improvements
 None
